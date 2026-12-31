@@ -1,0 +1,26 @@
+{
+    "name": "priyank57/laravel-worth-it",
+    "description": "Find out, route by route, whether Rust, Go or Octane would really make your Laravel app faster.",
+    "keywords": ["laravel", "performance", "profiling", "octane", "rust", "go"],
+    "license": "MIT",
+    "authors": [{"name": "Priyank", "homepage": "https://github.com/Priyank57"}],
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/contracts": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.24",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0|^13.0"
+    },
+    "autoload": {"psr-4": {"Priyank57\\WorthIt\\": "src/"}},
+    "autoload-dev": {"psr-4": {"Priyank57\\WorthIt\\Tests\\": "tests/"}},
+    "scripts": {"test": "phpunit", "format": "pint"},
+    "extra": {"laravel": {"providers": ["Priyank57\\WorthIt\\WorthItServiceProvider"]}},
+    "config": {"sort-packages": true},
+    "minimum-stability": "stable"
+}
