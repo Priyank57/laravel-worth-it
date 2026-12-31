@@ -31,8 +31,15 @@ return [
     'min_requests' => 20,
 
     /*
-     * Routes that respond within this many milliseconds are left alone.
+     * Routes that respond within this many milliseconds are left alone. People
+     * experience a response within about 100 milliseconds as instant.
      */
-    'fast_enough' => 50,
+    'fast_enough' => 100,
+
+    /*
+     * A slow route that loads this many Eloquent models should load fewer
+     * before anyone thinks about porting it.
+     */
+    'many_models' => 500,
 
 ];

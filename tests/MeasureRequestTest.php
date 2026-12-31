@@ -2,6 +2,7 @@
 
 namespace Priyank57\WorthIt\Tests;
 
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -75,6 +76,15 @@ class MeasureRequestTest extends TestCase
         [$sample] = $this->samples();
         $this->assertSame(6, $sample->queries);
         $this->assertSame(4, $sample->repeatedQueries);
+    }
+
+    public function test_loaded_models_are_counted(): void
+    {
+        Route::get('/models', fn () => User::hydrate([['id' => 1], ['id' => 2]])->count());
+
+        $this->get('/models')->assertSee('2');
+
+        $this->assertSame(2, $this->samples()[0]->models);
     }
 
     public function test_one_request_does_not_leak_into_the_next(): void

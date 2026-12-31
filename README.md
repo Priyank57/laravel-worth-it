@@ -10,7 +10,7 @@ This package measures your real requests and shows where the time goes: starting
 
 ## Installation
 
-You need PHP 8.2 or higher and Laravel 12 or 13.
+You need PHP 8.2 to 8.6 and Laravel 12 or 13.
 
 ```bash
 composer require priyank57/laravel-worth-it
@@ -28,9 +28,10 @@ Measure on a server that is set up like production. Xdebug, or PHP without OPcac
 
 | Verdict | What it means |
 | --- | --- |
-| **Already fast** | The route responds within 50 ms. Leave it alone. |
+| **Already fast** | The route responds within 100 ms, which feels instant. Leave it alone. |
 | **Fix the queries** | At least half of the time isn't PHP, and most of that is the database. The report also counts repeated queries, which often point to an N+1 problem. |
 | **Stop waiting** | At least half of the time isn't PHP, and most of that is waiting for something else, such as an API, Redis or a file. Cache it, queue it, or make the calls at the same time. |
+| **Load less data** | Most of the time is PHP, but the route loads 500 or more Eloquent models. Select or paginate fewer first, because most of the PHP work may go away with them. |
 | **Try Octane** | Most of the time is PHP, and starting Laravel takes the larger part. Octane keeps your app in memory, so you can avoid that without a rewrite. |
 | **Rust or Go could help** | Most of the time is your own PHP code at work. Profile it first, because a better algorithm may be enough. If not, this route is a good candidate. |
 | **Need more requests** | Fewer than 20 requests were measured. |
@@ -74,9 +75,13 @@ A middleware compares two clocks for each request: the time that passed, and the
 
 The report uses the middle half of the requests to each route, so slow requests right after a deploy don't decide the verdict.
 
-The measurements stay on your server, in `storage/worth-it`. They contain timings, query counts and route patterns like `/users/{user}`, never the real URL, input, queries or user. The files use at most about 10 MB.
+The measurements stay on your server, in `storage/worth-it`. They contain timings, query and model counts, and route patterns like `/users/{user}`, never the real URL, input, queries or user. The files use at most about 10 MB.
 
 In our test, measuring added about 0.15 ms to a request.
+
+We checked it on [BookStack](https://github.com/BookStackApp/BookStack) and [Snipe-IT](https://github.com/grokability/snipe-it) with thousands of records. On 13 routes, the total time stayed within 4% of what PHP-FPM reported itself.
+
+A book page in BookStack shows why the verdicts look at more than the clock. With 5,000 pages in the book it took about 720 ms, nearly all of it PHP, which looks like a perfect reason for Rust. The same page in a book with 12 pages took 45 ms. The report says to load less data.
 
 ## Good to know
 

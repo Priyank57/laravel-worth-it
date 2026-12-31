@@ -18,25 +18,28 @@ class CommandsTest extends TestCase
     public function test_the_report_explains_each_route(): void
     {
         $this->add(20, new Sample('GET /orders', 5, 15, 170, 0, 42, 38));
-        $this->add(20, new Sample('GET /prices/{product}', 10, 80, 10, 0));
+        $this->add(20, new Sample('GET /prices/{product}', 20, 160, 20, 0));
+
+        $this->add(20, new Sample('GET /books/{book}', 5, 700, 90, 0, 25, 2, 5110));
 
         $this->artisan('worth-it')
+            ->expectsOutputToContain('Loads 5,110 models.')
             ->expectsOutputToContain('Fix the queries')
             ->expectsOutputToContain('42 queries, 38 of them repeated, so look for an N+1. Even an instant Rust or Go port would still take 170 ms.')
-            ->expectsOutputToContain('At the very best, a port could bring 100 ms down to 10 ms.')
-            ->expectsOutputToContain('took 38% of the response time across 40 requests')
+            ->expectsOutputToContain('At the very best, a port could bring 200 ms down to 20 ms.')
+            ->expectsOutputToContain('took 76% of the response time across 60 requests')
             ->assertSuccessful();
     }
 
     public function test_the_report_as_json(): void
     {
-        $this->add(20, new Sample('GET /', 10, 80, 10, 0));
+        $this->add(20, new Sample('GET /', 20, 160, 20, 0));
 
         $this->assertSame(0, Artisan::call('worth-it', ['--json' => true]));
 
         $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame('consider-porting', $report['routes'][0]['verdict']);
-        $this->assertEquals(10, $report['routes'][0]['best_case_rust_or_go_ms']);
+        $this->assertEquals(20, $report['routes'][0]['best_case_rust_or_go_ms']);
         $this->assertEquals(80, $report['summary']['php_percent']);
     }
 

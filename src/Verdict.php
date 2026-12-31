@@ -8,6 +8,7 @@ enum Verdict: string
     case FastEnough = 'fast-enough';
     case FixQueries = 'fix-queries';
     case StopWaiting = 'stop-waiting';
+    case LoadLess = 'load-less';
     case TryOctane = 'try-octane';
     case ConsiderPorting = 'consider-porting';
 
@@ -18,6 +19,7 @@ enum Verdict: string
             self::FastEnough => 'Already fast',
             self::FixQueries => 'Fix the queries',
             self::StopWaiting => 'Stop waiting',
+            self::LoadLess => 'Load less data',
             self::TryOctane => 'Try Octane',
             self::ConsiderPorting => 'Rust or Go could help',
         };

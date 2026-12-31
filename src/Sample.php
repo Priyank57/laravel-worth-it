@@ -15,6 +15,7 @@ final readonly class Sample
         public float $waiting,
         public int $queries = 0,
         public int $repeatedQueries = 0,
+        public int $models = 0,
         public bool $slowedByTooling = false,
         public bool $cpuMeasured = true,
     ) {}
@@ -34,6 +35,7 @@ final readonly class Sample
             round($this->waiting, 3),
             $this->queries,
             $this->repeatedQueries,
+            $this->models,
             (int) $this->slowedByTooling,
             (int) $this->cpuMeasured,
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -43,13 +45,13 @@ final readonly class Sample
     {
         $data = json_decode($json, true);
 
-        if (! is_array($data) || count($data) !== 9 || ! is_string($data[0])) {
+        if (! is_array($data) || count($data) !== 10 || ! is_string($data[0])) {
             return null;
         }
 
         return new self(
             $data[0], (float) $data[1], (float) $data[2], (float) $data[3], (float) $data[4],
-            (int) $data[5], (int) $data[6], (bool) $data[7], (bool) $data[8],
+            (int) $data[5], (int) $data[6], (int) $data[7], (bool) $data[8], (bool) $data[9],
         );
     }
 }

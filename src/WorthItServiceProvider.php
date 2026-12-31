@@ -25,7 +25,7 @@ class WorthItServiceProvider extends ServiceProvider
         ));
 
         $this->app->bind(Analyzer::class, fn () => new Analyzer(
-            (int) config('worth-it.min_requests'), (float) config('worth-it.fast_enough'),
+            (int) config('worth-it.min_requests'), (float) config('worth-it.fast_enough'), (int) config('worth-it.many_models'),
         ));
     }
 
@@ -71,5 +71,6 @@ class WorthItServiceProvider extends ServiceProvider
 
         Event::listen(ConnectionEstablished::class, fn (ConnectionEstablished $event) => $watch($event->connection));
         Event::listen(QueryExecuted::class, fn (QueryExecuted $event) => app(Recorder::class)->queryFinished($event->sql, (float) $event->time));
+        Event::listen('eloquent.retrieved: *', fn () => app(Recorder::class)->modelRetrieved());
     }
 }

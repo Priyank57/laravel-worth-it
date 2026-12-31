@@ -7,6 +7,7 @@ class Analyzer
     public function __construct(
         protected int $minRequests,
         protected float $fastEnough,
+        protected int $manyModels,
     ) {}
 
     /**
@@ -46,6 +47,7 @@ class Analyzer
         $php = $average('php');
         $database = $average('database');
         $waiting = $average('waiting');
+        $models = (int) round($average('models'));
 
         return new RouteReport(
             route: $route,
@@ -56,7 +58,8 @@ class Analyzer
             waiting: $waiting,
             queries: (int) round($average('queries')),
             repeatedQueries: (int) round($average('repeatedQueries')),
-            verdict: $this->verdict(count($samples), $boot, $php, $database, $waiting),
+            models: $models,
+            verdict: $this->verdict(count($samples), $boot, $php, $database, $waiting, $models),
         );
     }
 
@@ -76,13 +79,14 @@ class Analyzer
         return array_slice($samples, $cut, count($samples) - 2 * $cut);
     }
 
-    protected function verdict(int $requests, float $boot, float $php, float $database, float $waiting): Verdict
+    protected function verdict(int $requests, float $boot, float $php, float $database, float $waiting, int $models): Verdict
     {
         return match (true) {
             $requests < $this->minRequests => Verdict::NotEnoughData,
             $boot + $php + $database + $waiting <= $this->fastEnough => Verdict::FastEnough,
             $database + $waiting >= $boot + $php => $database >= $waiting ? Verdict::FixQueries : Verdict::StopWaiting,
             $boot >= $php => Verdict::TryOctane,
+            $models >= $this->manyModels => Verdict::LoadLess,
             default => Verdict::ConsiderPorting,
         };
     }

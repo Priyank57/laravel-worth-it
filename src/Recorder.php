@@ -23,6 +23,8 @@ class Recorder
 
     protected int $queries = 0;
 
+    protected int $models = 0;
+
     /** @var array<string, true> */
     protected array $distinctQueries = [];
 
@@ -33,7 +35,7 @@ class Recorder
         $this->recording = true;
         $this->boot = max(0, $boot);
         $this->database = $this->databaseCpu = 0;
-        $this->queries = 0;
+        $this->queries = $this->models = 0;
         $this->distinctQueries = [];
         $this->cpuAtQuery = null;
         $this->cpuAtStart = $this->cpu->now();
@@ -65,6 +67,11 @@ class Recorder
         }
     }
 
+    public function modelRetrieved(): void
+    {
+        $this->models++;
+    }
+
     public function stop(string $route): ?Sample
     {
         if (! $this->recording) {
@@ -89,6 +96,7 @@ class Recorder
             waiting: max(0, $wall - $database - $php),
             queries: $this->queries,
             repeatedQueries: $this->queries - count($this->distinctQueries),
+            models: $this->models,
             slowedByTooling: $this->slowedByTooling(),
             cpuMeasured: $measured,
         );

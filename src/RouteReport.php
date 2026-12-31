@@ -16,6 +16,7 @@ final readonly class RouteReport
         public float $waiting,
         public int $queries,
         public int $repeatedQueries,
+        public int $models,
         public Verdict $verdict,
     ) {}
 
@@ -54,6 +55,7 @@ final readonly class RouteReport
             'waiting_ms' => round($this->waiting, 1),
             'queries' => $this->queries,
             'repeated_queries' => $this->repeatedQueries,
+            'models' => $this->models,
             'best_case_octane_ms' => round($this->bestCaseOctane(), 1),
             'best_case_rust_or_go_ms' => round($this->bestCasePorted(), 1),
         ];

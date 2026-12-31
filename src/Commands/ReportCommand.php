@@ -122,6 +122,7 @@ class ReportCommand extends Command
             Verdict::FastEnough => 'Leave this route alone.',
             Verdict::FixQueries => $this->queries($route)." Even an instant Rust or Go port would still take {$ported}.",
             Verdict::StopWaiting => "Cache, queue or parallelize the slow calls. Even an instant Rust or Go port would still take {$ported}.",
+            Verdict::LoadLess => 'Loads '.number_format($route->models).' models. PHP is busy with those, so select or paginate fewer before you think about a port.',
             Verdict::TryOctane => "Mostly Laravel starting up. Octane could bring {$total} down to about {$this->ms($route->bestCaseOctane())} with no rewrite.",
             Verdict::ConsiderPorting => "Mostly PHP at work. Profile it first. At the very best, a port could bring {$total} down to {$ported}.",
         };
